@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Life Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1409;--cream:#f6f1e9;--warm:#e9dfc9;--amber:#c47c0a;--amber-light:rgba(196,124,10,0.12);--rust:#a83220;--sage:#4a7c59;--lavender:#7c6fa0;--sky:#3d7ab5;--muted:#8a7a68;--paper:#faf7f1;--shadow:rgba(28,20,9,0.1);--border:#e2d6c0;--sidebar-w:268px;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--ink);display:flex;flex-direction:column;padding:32px 22px;z-index:200;overflow-y:auto;}
+.logo{font-family:'Lora',serif;font-style:italic;font-size:22px;color:var(--amber);margin-bottom:4px;}
+.tagline{font-size:10px;color:#4a3f30;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:36px;}
+.nav-section-label{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:#3a3020;margin-bottom:8px;padding-left:10px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:#7a6a58;font-size:13px;margin-bottom:2px;transition:all .18s;border:1px solid transparent;}
+.nav-item:hover{background:rgba(196,124,10,0.1);color:var(--amber);}
+.nav-item.active{background:rgba(196,124,10,0.16);color:var(--amber);border-color:rgba(196,124,10,0.2);font-weight:500;}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+.nav-sep{height:1px;background:#231b10;margin:14px 0;}
+.sidebar-bottom{margin-top:auto;padding-top:20px;border-top:1px solid #231b10;}
+.stat-trio{display:flex;justify-content:space-between;margin-bottom:14px;}
+.stat-box{text-align:center;}
+.stat-num{font-family:'Lora',serif;font-size:20px;color:var(--amber);}
+.stat-lbl{font-size:9px;color:#4a3f30;text-transform:uppercase;letter-spacing:1px;margin-top:1px;}
+.db-badge,.ai-badge{display:flex;align-items:center;gap:7px;border-radius:20px;padding:6px 12px;font-size:11px;margin-bottom:6px;}
+.db-badge{background:rgba(74,124,89,0.12);border:1px solid rgba(74,124,89,0.2);color:#6a9a78;}
+.ai-badge{background:rgba(124,111,160,0.12);border:1px solid rgba(124,111,160,0.2);color:#9a8abf;}
+.db-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:var(--paper);border-bottom:1px solid var(--border);padding:16px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.page-title{font-family:'Lora',serif;font-size:20px;color:var(--ink);}
+.search-wrap{position:relative;}
+.search-wrap input{background:var(--warm);border:1px solid transparent;border-radius:8px;padding:8px 14px 8px 36px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none;width:210px;transition:all .2s;}
+.search-wrap input:focus{border-color:var(--amber);width:250px;}
+.search-wrap::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;}
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .18s;font-family:'DM Sans',sans-serif;}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-amber:hover{background:#a36808;transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--warm);color:var(--ink);}
+.btn-ai{background:linear-gradient(135deg,#6b5fa0,#9b59b6);color:#fff;font-size:12px;padding:8px 14px;}
+.btn-ai:hover{opacity:.88;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-danger{background:rgba(168,50,32,.1);color:var(--rust);border:1px solid rgba(168,50,32,.2);}
+.content{padding:36px 40px;flex:1;}
+.page{display:none;animation:fadeUp .3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.mood-banner{background:linear-gradient(135deg,var(--ink),#2c1e0e);border-radius:16px;padding:28px 36px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+.mood-banner::before{content:'';position:absolute;right:-80px;top:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(196,124,10,.18),transparent 65%);border-radius:50%;}
+.mood-left h2{font-family:'Lora',serif;font-size:24px;color:#fff;margin-bottom:4px;}
+.mood-left p{color:#6a5a48;font-size:13px;}
+.mood-emojis{display:flex;gap:7px;}
+.mood-btn{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:rgba(255,255,255,.07);font-size:19px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.mood-btn:hover,.mood-btn.active{border-color:var(--amber);background:rgba(196,124,10,.2);transform:scale(1.1);}
+.write-card{background:var(--paper);border-radius:14px;border:1px solid var(--border);margin-bottom:28px;overflow:hidden;}
+.write-top{padding:18px 24px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.write-meta{display:flex;align-items:center;gap:12px;}
+.write-date{font-family:'Lora',serif;font-style:italic;color:var(--muted);font-size:14px;}
+.tag-pill{background:var(--warm);border:1px solid transparent;border-radius:20px;padding:5px 14px;font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;outline:none;width:90px;}
+.tag-pill:focus{border-color:var(--amber);}
+.write-title{width:100%;background:transparent;border:none;outline:none;font-family:'Lora',serif;font-size:24px;color:var(--ink);padding:20px 24px 10px;border-bottom:1px solid var(--border);}
+.write-title::placeholder{color:#d4c9b0;}
+.write-body{width:100%;min-height:160px;background:transparent;border:none;outline:none;font-family:'Caveat',cursive;font-size:21px;line-height:1.85;color:var(--ink);padding:16px 24px;resize:none;}
+.write-body::placeholder{color:#cfc0a0;}
+.followup-hint{margin:0 24px 14px;padding:11px 15px;background:rgba(124,111,160,0.08);border-left:3px solid var(--lavender);border-radius:0 8px 8px 0;font-size:13px;color:var(--lavender);font-style:italic;display:none;}
+.followup-hint.show{display:block;}
+.image-strip{padding:0 24px 14px;display:flex;flex-wrap:wrap;gap:8px;min-height:0;}
+.img-thumb{position:relative;width:88px;height:66px;border-radius:8px;overflow:hidden;flex-shrink:0;border:2px solid var(--border);}
+.img-thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer;}
+.img-thumb .rm-img{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:none;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.img-thumb .img-cap{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);color:#fff;font-size:9px;padding:2px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.img-upload-btn{width:88px;height:66px;border-radius:8px;border:2px dashed var(--border);background:transparent;cursor:pointer;color:var(--muted);font-size:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.img-upload-btn:hover{border-color:var(--amber);color:var(--amber);}
+.write-footer{padding:11px 24px;border-top:1px solid var(--border);background:rgba(232,223,201,.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.word-count{font-size:12px;color:var(--muted);}
+.toolbar{display:flex;gap:5px;}
+.tool-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;transition:all .15s;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;}
+.tool-btn:hover{background:var(--warm);color:var(--ink);}
+.card{background:var(--paper);border-radius:12px;border:1px solid var(--border);}
+.card-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Lora',serif;font-size:15px;color:var(--ink);}
+.card-body{padding:18px 20px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:22px;}
+.entry-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:16px 18px;cursor:pointer;transition:all .2s;margin-bottom:12px;position:relative;}
+.entry-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;background:var(--amber);opacity:0;transition:opacity .2s;}
+.entry-card:hover{transform:translateX(3px);box-shadow:0 3px 16px var(--shadow);border-color:rgba(196,124,10,.3);}
+.entry-card:hover::before{opacity:1;}
+.entry-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;}
+.ec-title{font-family:'Lora',serif;font-size:15px;color:var(--ink);font-weight:600;}
+.ec-date{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:10px;}
+.ec-preview{font-size:13px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;}
+.ec-images{display:flex;gap:5px;margin-bottom:8px;}
+.ec-images img{width:44px;height:34px;object-fit:cover;border-radius:4px;}
+.ec-footer{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.chip-amber{background:rgba(196,124,10,.1);color:var(--amber);}
+.chip-muted{background:var(--warm);color:var(--muted);}
+.chip-sage{background:rgba(74,124,89,.1);color:var(--sage);}
+.chip-lav{background:rgba(124,111,160,.1);color:var(--lavender);}
+.ai-badge-small{margin-left:auto;font-size:10px;color:var(--lavender);}
+.quote-box{background:linear-gradient(135deg,#2c1e0e,var(--ink));border-radius:12px;padding:22px 26px;margin-bottom:24px;position:relative;overflow:hidden;}
+.quote-mark{font-family:'Lora',serif;font-size:68px;color:var(--amber);opacity:.16;position:absolute;top:-14px;left:12px;line-height:1;}
+.quote-text{font-family:'Lora',serif;font-style:italic;font-size:14px;color:#e0d4c0;line-height:1.75;margin-bottom:8px;position:relative;z-index:1;}
+.quote-author{font-size:10px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;}
+.ai-panel{background:linear-gradient(135deg,rgba(124,111,160,.06),rgba(61,122,181,.04));border:1px solid rgba(124,111,160,.2);border-radius:12px;padding:18px 20px;margin-top:14px;}
+.ai-panel-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--lavender);margin-bottom:14px;}
+.sentiment-bar{height:6px;background:var(--warm);border-radius:99px;overflow:hidden;margin:5px 0 14px;}
+.sentiment-fill{height:100%;border-radius:99px;transition:width .8s ease;}
+.emotion-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.emotion-tag{font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(124,111,160,.1);color:var(--lavender);}
+.ai-insight-box{background:rgba(124,111,160,.07);border-radius:8px;padding:11px 13px;font-size:13px;line-height:1.65;color:var(--ink);margin-bottom:8px;font-style:italic;}
+.ai-affirmation{background:rgba(74,124,89,.07);border:1px solid rgba(74,124,89,.15);border-radius:8px;padding:11px 13px;font-size:13px;color:var(--sage);line-height:1.55;}
+.ai-suggestion{background:rgba(196,124,10,.07);border:1px solid rgba(196,124,10,.15);border-radius:8px;padding:11px 13px;font-size:13px;color:#8a5c08;line-height:1.55;margin-top:8px;}
+.spinner{width:16px;height:16px;border:2px solid rgba(124,111,160,.2);border-top-color:var(--lavender);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-state{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:30px 0;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-lbl{font-size:9px;text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding-bottom:3px;}
+.cal-day{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);background:var(--warm);cursor:pointer;transition:all .15s;}
+.cal-day.has-entry{background:var(--amber);color:#fff;}
+.cal-day.today{box-shadow:0 0 0 2px var(--rust);}
+.cal-day:hover{transform:scale(1.15);}
+.goal-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);}
+.goal-row:last-child{border-bottom:none;}
+.goal-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);cursor:pointer;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.goal-check.done{background:var(--sage);border-color:var(--sage);color:#fff;}
+.goal-text{flex:1;font-size:13px;}
+.goal-text.done{text-decoration:line-through;color:var(--muted);}
+.prog-bar{height:5px;background:var(--warm);border-radius:99px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--rust));transition:width .5s ease;}
+/* ── Life Goals Progress Controls ── */
+.life-goal-row{padding:14px 0;border-bottom:1px solid var(--border);}
+.life-goal-row:last-child{border-bottom:none;}
+.life-goal-top{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.life-goal-text{font-size:13px;flex:1;line-height:1.4;}
+.prog-ctrl{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.prog-adj-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--warm);cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--ink);transition:all .15s;font-family:'DM Sans',sans-serif;font-weight:600;}
+.prog-adj-btn:hover{background:var(--amber);color:#fff;border-color:var(--amber);}
+.prog-adj-btn.danger{background:rgba(168,50,32,.08);color:var(--rust);border-color:rgba(168,50,32,.2);}
+.prog-adj-btn.danger:hover{background:var(--rust);color:#fff;}
+.prog-pct-badge{font-size:13px;font-weight:700;cursor:pointer;min-width:42px;text-align:center;padding:3px 7px;border-radius:7px;background:var(--warm);border:1px solid var(--border);transition:all .15s;}
+.prog-pct-badge:hover{background:var(--amber-light);border-color:var(--amber);}
+.goal-achieved{font-size:11px;color:var(--sage);font-weight:600;margin-top:5px;display:flex;align-items:center;gap:4px;}
+/* ── Memory Board ── */
+.mem-board-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding:22px 24px;background:linear-gradient(135deg,var(--ink),#2c1e0e);border-radius:14px;position:relative;overflow:hidden;}
+.mem-board-header::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(196,124,10,.15),transparent 65%);border-radius:50%;}
+.mem-board-header h2{font-family:'Lora',serif;font-size:21px;color:#fff;margin-bottom:4px;}
+.mem-board-header p{font-size:13px;color:#6a5a48;}
+.memory-masonry{columns:4;column-gap:14px;}
+@media(max-width:1200px){.memory-masonry{columns:3;}}
+@media(max-width:900px){.memory-masonry{columns:2;}.grid-2,.grid-3{grid-template-columns:1fr;}.prompt-cards{grid-template-columns:1fr;}}
+.mem-photo-card{break-inside:avoid;margin-bottom:14px;border-radius:14px;overflow:hidden;border:1px solid var(--border);transition:all .25s;background:var(--paper);position:relative;}
+.mem-photo-card:hover{transform:translateY(-3px);box-shadow:0 10px 36px var(--shadow);}
+.mem-photo-card img.mem-fill{width:100%;display:block;object-fit:cover;}
+.mem-card-body{padding:14px 15px;}
+.mem-card-emoji-big{font-size:36px;text-align:center;display:block;padding:22px 0 8px;}
+.mem-card-label{font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:5px;line-height:1.35;}
+.mem-card-caption{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:6px;font-style:italic;}
+.mem-card-note{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.mem-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.mem-card-date{font-size:10px;color:var(--muted);letter-spacing:.3px;}
+.mem-del-btn{width:26px;height:26px;border-radius:7px;border:1px solid rgba(168,50,32,.2);background:rgba(168,50,32,.07);color:var(--rust);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.mem-del-btn:hover{background:var(--rust);color:#fff;}
+.mem-view-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--warm);color:var(--muted);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.mem-view-btn:hover{background:var(--amber);color:#fff;border-color:var(--amber);}
+.mem-empty{text-align:center;padding:70px 20px;color:var(--muted);grid-column:1/-1;}
+.mem-empty-icon{font-size:52px;margin-bottom:14px;display:block;}
+/* Memory Modal */
+.mem-upload-zone{border:2px dashed var(--border);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:14px;background:var(--warm);}
+.mem-upload-zone:hover,.mem-upload-zone.drag-over{border-color:var(--amber);background:var(--amber-light);}
+.mem-upload-zone.has-img{border-style:solid;border-color:var(--amber);padding:0;overflow:hidden;cursor:default;}
+.mem-upload-zone.has-img img{width:100%;max-height:230px;object-fit:cover;border-radius:10px;display:block;}
+.mem-upload-zone.has-img .uz-replace{padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);}
+.mem-emoji-pick{width:36px;height:36px;border-radius:8px;border:2px solid transparent;background:var(--warm);cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.mem-emoji-pick:hover,.mem-emoji-pick.active{border-color:var(--amber);background:var(--amber-light);}
+.col-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;flex-shrink:0;}
+.col-swatch.active,.col-swatch:hover{border-color:var(--ink);transform:scale(1.2);}
+.mem-stats-chips{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.mem-stat-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:5px 13px;font-size:12px;color:#9a8a78;}
+.mem-stat-chip strong{color:var(--amber);}
+/* AI Insights & Prompts */
+.weekly-card{background:linear-gradient(135deg,rgba(124,111,160,.07),rgba(74,124,89,.05));border:1px solid rgba(124,111,160,.18);border-radius:12px;padding:20px 22px;margin-bottom:24px;}
+.weekly-title{font-family:'Lora',serif;font-size:15px;color:var(--lavender);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.weekly-text{font-family:'Lora',serif;font-style:italic;font-size:15px;line-height:1.85;color:var(--ink);}
+.mood-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.mood-bar-lbl{width:78px;font-size:11px;color:var(--muted);text-align:right;flex-shrink:0;}
+.mood-bar-track{flex:1;height:22px;background:var(--warm);border-radius:6px;overflow:hidden;}
+.mood-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:10px;color:#fff;font-weight:500;transition:width .8s ease;}
+.prompt-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.prompt-card{background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;}
+.prompt-card:hover{border-color:var(--amber);transform:translateY(-2px);box-shadow:0 4px 14px var(--shadow);}
+.prompt-cat{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.prompt-text{font-size:13px;line-height:1.6;color:var(--ink);}
+.insight-text{font-family:'Lora',serif;font-style:italic;font-size:14px;line-height:1.8;color:var(--ink);padding:14px;background:rgba(124,111,160,.06);border-radius:8px;border-left:3px solid var(--lavender);}
+/* Modals & Overlays */
+.overlay{position:fixed;inset:0;background:rgba(28,20,9,.65);backdrop-filter:blur(5px);z-index:500;display:none;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--paper);border-radius:16px;width:640px;max-width:94vw;max-height:88vh;overflow-y:auto;border:1px solid var(--border);animation:slideUp .28s ease;}
+.modal-wide{width:560px;}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-head{padding:22px 26px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+.modal-head-title{font-family:'Lora',serif;font-size:20px;}
+.modal-close{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--warm);}
+.modal-body{padding:22px 26px;}
+.modal-meta{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.modal-text{font-family:'Caveat',cursive;font-size:19px;line-height:1.9;color:var(--ink);white-space:pre-wrap;margin-bottom:18px;}
+.modal-images{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:18px;}
+.modal-images img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;cursor:pointer;}
+.modal-actions{display:flex;gap:7px;padding-top:14px;border-top:1px solid var(--border);}
+.tabs{display:flex;gap:3px;margin-bottom:20px;}
+.tab{padding:7px 15px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .18s;}
+.tab.active{background:var(--amber);color:#fff;}
+.tab:hover:not(.active){background:var(--warm);color:var(--ink);}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-lbl{font-size:13px;color:var(--ink);}
+.setting-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.toggle{width:40px;height:22px;border-radius:99px;background:var(--warm);position:relative;cursor:pointer;transition:background .2s;}
+.toggle.on{background:var(--sage);}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.on::after{left:21px;}
+.config-input{width:100%;background:var(--warm);border:1px solid transparent;border-radius:8px;padding:10px 13px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;color:var(--ink);transition:border-color .2s;margin-bottom:10px;}
+.config-input:focus{border-color:var(--amber);}
+.toast{position:fixed;bottom:26px;right:26px;background:var(--ink);color:var(--cream);padding:12px 18px;border-radius:10px;font-size:13px;border-left:3px solid var(--amber);transform:translateY(70px);opacity:0;transition:all .28s ease;z-index:9997;max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.form-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block;}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">My Journal</div>
+  <div class="tagline">a life well documented</div>
+  <div class="nav-section-label">Journal</div>
+  <div class="nav-item active" onclick="showPage('home')"><span class="nav-icon">📖</span> Today's Page</div>
+  <div class="nav-item" onclick="showPage('entries')"><span class="nav-icon">📚</span> All Entries</div>
+  <div class="nav-item" onclick="showPage('memories')"><span class="nav-icon">🖼️</span> Memory Board</div>
+  <div class="nav-item" onclick="showPage('goals')"><span class="nav-icon">🎯</span> Goals & Habits</div>
+  <div class="nav-sep"></div>
+  <div class="nav-section-label">AI Features</div>
+  <div class="nav-item" onclick="showPage('ai-insights')"><span class="nav-icon">✨</span> AI Insights</div>
+  <div class="nav-item" onclick="showPage('weekly')"><span class="nav-icon">📊</span> Weekly Review</div>
+  <div class="nav-item" onclick="showPage('prompts-page')"><span class="nav-icon">💡</span> Writing Prompts</div>
+  <div class="nav-sep"></div>
+  <div class="nav-section-label">More</div>
+  <div class="nav-item" onclick="showPage('settings')"><span class="nav-icon">⚙️</span> Settings</div>
+  <div class="nav-item" onclick="exportJournal()"><span class="nav-icon">💾</span> Export Journal</div>
+  <div class="sidebar-bottom">
+    <div class="stat-trio">
+      <div class="stat-box"><div class="stat-num" id="s-entries">0</div><div class="stat-lbl">Entries</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-streak">0</div><div class="stat-lbl">Streak</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-words">0</div><div class="stat-lbl">Words</div></div>
+    </div>
+    <div class="db-badge"><div class="db-dot"></div><span id="db-txt">Connecting...</span></div>
+    <div class="ai-badge">🤖 <span id="ai-txt">AI checking...</span></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Today's Page</div>
+    <div class="search-wrap"><input type="text" placeholder="Search entries..." id="search-input" oninput="searchEntries(this.value)"></div>
+  </div>
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="mood-banner">
+        <div class="mood-left"><h2 id="greeting">Good morning ✦</h2><p id="date-display">Loading...</p></div>
+        <div>
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#4a3f30;margin-bottom:8px;text-align:right;">How are you feeling?</div>
+          <div class="mood-emojis">
+            <button class="mood-btn" onclick="setMood(this,'Happy','😊')">😊</button>
+            <button class="mood-btn" onclick="setMood(this,'Calm','😌')">😌</button>
+            <button class="mood-btn" onclick="setMood(this,'Sad','😔')">😔</button>
+            <button class="mood-btn" onclick="setMood(this,'Frustrated','😤')">😤</button>
+            <button class="mood-btn" onclick="setMood(this,'Excited','🤩')">🤩</button>
+            <button class="mood-btn" onclick="setMood(this,'Grateful','🙏')">🙏</button>
+            <button class="mood-btn" onclick="setMood(this,'Anxious','😰')">😰</button>
+            <button class="mood-btn" onclick="setMood(this,'Tired','😴')">😴</button>
+          </div>
+        </div>
+      </div>
+      <div class="quote-box">
+        <div class="quote-mark">"</div>
+        <div class="quote-text" id="daily-quote">Loading your daily reflection...</div>
+        <div class="quote-author" id="quote-author">— Daily Wisdom</div>
+      </div>
+      <div class="write-card">
+        <div class="write-top">
+          <div class="write-meta">
+            <span class="write-date" id="write-date">—</span>
+            <span id="mood-display" style="font-size:20px;">📝</span>
+          </div>
+          <div style="display:flex;gap:7px;align-items:center;">
+            <input class="tag-pill" type="text" placeholder="tag..." id="tag-input">
+            <button class="btn btn-ghost btn-sm" onclick="clearWrite()">Clear</button>
+            <button class="btn btn-amber btn-sm" onclick="saveEntry()">Save Entry</button>
+          </div>
+        </div>
+        <input class="write-title" type="text" placeholder="Give this moment a title..." id="entry-title">
+        <textarea class="write-body" placeholder="Pour your heart out... What happened? How do you feel? What are you grateful for?" id="entry-body" oninput="onBodyInput()" rows="7"></textarea>
+        <div class="followup-hint" id="followup-hint">💭 <span id="followup-text"></span></div>
+        <div class="image-strip" id="image-strip">
+          <label class="img-upload-btn" title="Add photos">📷<input type="file" accept="image/*" multiple style="display:none;" onchange="handleImageUpload(this)"></label>
+        </div>
+        <div class="write-footer">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="word-count"><span id="wc">0</span> words · <span id="cc">0</span> chars</div>
+            <div class="toolbar">
+              <button class="tool-btn" onclick="ins('**','**')"><b>B</b></button>
+              <button class="tool-btn" onclick="ins('_','_')"><i>i</i></button>
+              <button class="tool-btn" onclick="ins('• ','')">•</button>
+              <button class="tool-btn" onclick="ins('❤️ ','')">❤</button>
+              <button class="tool-btn" onclick="ins('⭐ ','')">★</button>
+              <button class="tool-btn" onclick="ins('\n\n---\n\n','')">—</button>
+            </div>
+          </div>
+          <button class="btn btn-ai btn-sm" onclick="getFollowUp()">🤖 Ask AI</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Entries</div><button class="btn btn-ghost btn-sm" onclick="showPage('entries')">View All →</button></div>
+          <div class="card-body" id="recent-list"><div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0;">Write your first entry above ✦</div></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header"><div class="card-title">This Month</div><span style="font-family:'Lora',serif;font-style:italic;color:var(--amber);font-size:12px;" id="streak-lbl">0 days 🔥</span></div>
+            <div class="card-body"><div class="cal-grid" id="cal-grid"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Today's Intentions</div><button class="btn btn-ghost btn-sm" onclick="showPage('goals')">Manage</button></div>
+            <div class="card-body" id="quick-goals"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTRIES -->
+    <div class="page" id="page-entries">
+      <div class="tabs" id="etabs">
+        <div class="tab active" onclick="filterEntries('all',this)">All</div>
+        <div class="tab" onclick="filterEntries('Happy',this)">😊 Happy</div>
+        <div class="tab" onclick="filterEntries('Calm',this)">😌 Calm</div>
+        <div class="tab" onclick="filterEntries('Sad',this)">😔 Sad</div>
+        <div class="tab" onclick="filterEntries('Excited',this)">🤩 Excited</div>
+        <div class="tab" onclick="filterEntries('Grateful',this)">🙏 Grateful</div>
+      </div>
+      <div id="entries-list"></div>
+    </div>
+
+    <!-- MEMORIES — fully redesigned -->
+    <div class="page" id="page-memories">
+      <!-- Header Banner -->
+      <div class="mem-board-header">
+        <div style="position:relative;z-index:1;">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#4a3f30;margin-bottom:6px;">Precious Moments</div>
+          <h2>Memory Board</h2>
+          <p id="mem-stats-bar">Your life, beautifully captured</p>
+          <div class="mem-stats-chips" id="mem-chips"></div>
+        </div>
+        <div style="position:relative;z-index:1;">
+          <button class="btn btn-amber" onclick="openMemModal()" style="font-size:13px;">📸 Capture Memory</button>
+        </div>
+      </div>
+
+      <!-- Masonry Grid -->
+      <div class="memory-masonry" id="memory-grid">
+        <div class="mem-empty">
+          <span class="mem-empty-icon">🖼️</span>
+          <div style="font-family:'Lora',serif;font-size:18px;margin-bottom:8px;">No memories yet</div>
+          <div style="font-size:13px;">Click "Capture Memory" to add your first!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOALS — with life goals progress controls -->
+    <div class="page" id="page-goals">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Daily Habits</div><button class="btn btn-amber btn-sm" onclick="addGoal()">+ Add</button></div>
+          <div class="card-body" id="goals-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Life Goals</div>
+            <button class="btn btn-amber btn-sm" onclick="addLifeGoal()">+ Add</button>
+          </div>
+          <div class="card-body" id="life-goals-list">
+            <div style="color:var(--muted);font-size:13px;">No life goals yet.</div>
+          </div>
+          <div style="padding:12px 20px;border-top:1px solid var(--border);background:rgba(196,124,10,.04);border-radius:0 0 12px 12px;">
+            <div style="font-size:11px;color:var(--muted);">💡 Click <strong>+</strong> / <strong>−</strong> to adjust by 10%, or click the <strong>%</strong> badge to type an exact value.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI INSIGHTS -->
+    <div class="page" id="page-ai-insights">
+      <div class="grid-3">
+        <div class="card"><div class="card-header"><div class="card-title">Mood Breakdown</div></div><div class="card-body" id="mood-chart"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Writing Stats</div></div><div class="card-body" id="writing-stats"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Top Tags</div></div><div class="card-body" id="top-tags"></div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-title">🔍 Mood Pattern Insight</div><button class="btn btn-ai btn-sm" onclick="loadMoodInsight()">✨ Generate</button></div>
+        <div class="card-body"><div class="insight-text" id="mood-insight-text">Click Generate to get an AI-powered analysis of your emotional patterns.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📈 Sentiment Timeline</div><span style="font-size:12px;color:var(--muted);">Last 10 analyzed entries</span></div>
+        <div class="card-body" id="sentiment-timeline"></div>
+      </div>
+    </div>
+
+    <!-- WEEKLY -->
+    <div class="page" id="page-weekly">
+      <div class="weekly-card">
+        <div class="weekly-title">✦ This Week's Reflection <button class="btn btn-ai btn-sm" onclick="loadWeeklySummary()">🔄 Regenerate</button></div>
+        <div class="weekly-text" id="weekly-text"><div class="loading-state"><div class="spinner"></div> Loading weekly summary...</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">This Week's Entries</div></div><div class="card-body" id="weekly-entries"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Week at a Glance</div></div><div class="card-body" id="week-stats"></div></div>
+      </div>
+    </div>
+
+    <!-- PROMPTS -->
+    <div class="page" id="page-prompts-page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div><div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">AI Writing Prompts</div><h2 style="font-family:'Lora',serif;font-size:20px;">What will you explore today?</h2></div>
+        <button class="btn btn-ai" onclick="loadPrompts()">🔄 New Prompts</button>
+      </div>
+      <div class="prompt-cards" id="prompt-cards"><div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div> Generating personalized prompts...</div></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">⭐ Saved Prompts</div></div>
+        <div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;" id="saved-prompts"></div><div id="no-saved" style="color:var(--muted);font-size:13px;">Click ⭐ on a prompt to save it here.</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div>
+          <div style="font-family:'Lora',serif;font-size:17px;margin-bottom:14px;">🤖 OpenAI (AI Features)</div>
+          <div class="card card-body" style="padding:18px;margin-bottom:20px;">
+            <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Status</div>
+            <div style="font-size:13px;" id="openai-status">Checking...</div>
+            <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;">Set <code style="background:var(--warm);padding:1px 5px;border-radius:3px;">OPENAI_API_KEY=sk-proj-...</code> in your <code style="background:var(--warm);padding:1px 5px;border-radius:3px;">.env</code> file and restart the server.</div>
+          </div>
+          <div style="font-family:'Lora',serif;font-size:17px;margin-bottom:14px;">🖼️ Cloudinary (Image Storage)</div>
+          <div class="card card-body" style="padding:18px;margin-bottom:20px;">
+            <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Status</div>
+            <div style="font-size:13px;" id="cld-status">Checking...</div>
+            <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;">Set <code style="background:var(--warm);padding:1px 5px;border-radius:3px;">CLOUDINARY_CLOUD_NAME</code>, <code style="background:var(--warm);padding:1px 5px;border-radius:3px;">CLOUDINARY_API_KEY</code>, and <code style="background:var(--warm);padding:1px 5px;border-radius:3px;">CLOUDINARY_API_SECRET</code> in your <code style="background:var(--warm);padding:1px 5px;border-radius:3px;">.env</code> file.</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'Lora',serif;font-size:17px;margin-bottom:14px;">⚙️ Preferences</div>
+          <div class="card card-body" style="padding:18px;margin-bottom:20px;">
+            <div class="setting-row"><div><div class="setting-lbl">Auto-analyze entries</div><div class="setting-desc">Run AI after saving each entry</div></div><div class="toggle on" id="tog-autoanalyze" onclick="toggleSetting(this,'autoanalyze')"></div></div>
+            <div class="setting-row"><div><div class="setting-lbl">Follow-up questions</div><div class="setting-desc">AI hints while you write</div></div><div class="toggle on" id="tog-followup" onclick="toggleSetting(this,'followup')"></div></div>
+            <div class="setting-row"><div><div class="setting-lbl">Auto-caption images</div><div class="setting-desc">AI captions for uploaded photos</div></div><div class="toggle on" id="tog-autocaption" onclick="toggleSetting(this,'autocaption')"></div></div>
+          </div>
+          <div style="font-family:'Lora',serif;font-size:17px;margin-bottom:14px;">🗄️ Database</div>
+          <div class="card card-body" style="padding:18px;">
+            <button class="btn btn-amber" style="width:100%;margin-bottom:10px;" onclick="testHealth()">Test All Connections</button>
+            <div id="health-result" style="font-size:13px;display:none;padding:10px;border-radius:8px;margin-top:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ Entry Modal ═══════════ -->
+<div class="overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div><div class="modal-head-title" id="m-title">—</div><div style="font-size:12px;color:var(--lavender);margin-top:3px;" id="m-mood"></div></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="m-meta"></div>
+      <div class="modal-images" id="m-images"></div>
+      <div class="modal-text" id="m-body"></div>
+      <div id="m-ai"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ai btn-sm" onclick="analyzeCurrentEntry()">🤖 AI Analyze</button>
+        <button class="btn btn-ghost btn-sm" onclick="editCurrentEntry()">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentEntry()">🗑 Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ Memory Add Modal ═══════════ -->
+<div class="overlay" id="mem-modal-overlay" onclick="closeMemModal(event)">
+  <div class="modal modal-wide" onclick="event.stopPropagation()" style="width:540px;">
+    <div class="modal-head">
+      <div class="modal-head-title">📸 Capture a Memory</div>
+      <button class="modal-close" onclick="closeMemModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Upload zone -->
+      <label class="form-label">Photo (optional)</label>
+      <div class="mem-upload-zone" id="mem-upload-zone" onclick="document.getElementById('mem-file-input').click()">
+        <input type="file" id="mem-file-input" accept="image/*" style="display:none" onchange="handleMemImageUpload(this)">
+        <div id="mem-upload-hint">
+          <div style="font-size:38px;margin-bottom:8px;">📷</div>
+          <div style="font-size:14px;color:var(--muted);font-weight:500;">Click to choose a photo</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:5px;">Uploads to Cloudinary · JPG, PNG, WebP · max 15 MB</div>
+        </div>
+      </div>
+
+      <!-- Caption (only when photo picked) -->
+      <div id="mem-caption-wrap" style="display:none;margin-bottom:12px;">
+        <label class="form-label">Photo Caption</label>
+        <input class="config-input" id="mem-caption" placeholder="What's the story behind this photo?" style="margin-bottom:0;">
+      </div>
+
+      <!-- Label (required) -->
+      <label class="form-label">Memory Title *</label>
+      <input class="config-input" id="mem-label" placeholder="e.g. Sunset in Goa, First day at work...">
+
+      <!-- Note -->
+      <label class="form-label">Notes</label>
+      <textarea class="config-input" id="mem-note" placeholder="Tell the full story behind this memory..." rows="3" style="resize:none;margin-bottom:14px;"></textarea>
+
+      <!-- Emoji picker row -->
+      <div id="mem-noimg-section">
+        <label class="form-label">Emoji (for text-only memories)</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="mem-emoji-row">
+          <button class="mem-emoji-pick active" onclick="selectMemEmoji(this,'📌')">📌</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'📸')">📸</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🌟')">🌟</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'❤️')">❤️</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🎉')">🎉</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'✈️')">✈️</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🏖️')">🏖️</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🎂')">🎂</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🌸')">🌸</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'💪')">💪</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🎓')">🎓</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🏆')">🏆</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🌅')">🌅</button>
+          <button class="mem-emoji-pick" onclick="selectMemEmoji(this,'🍂')">🍂</button>
+        </div>
+
+        <!-- Card color swatches -->
+        <label class="form-label">Card Color</label>
+        <div style="display:flex;gap:9px;margin-bottom:16px;" id="mem-color-row">
+          <div class="col-swatch active" style="background:#e8dcc8;" onclick="selectMemColor(this,'#e8dcc8')" title="Parchment"></div>
+          <div class="col-swatch" style="background:#d4e8d0;" onclick="selectMemColor(this,'#d4e8d0')" title="Sage green"></div>
+          <div class="col-swatch" style="background:#d4dce8;" onclick="selectMemColor(this,'#d4dce8')" title="Sky blue"></div>
+          <div class="col-swatch" style="background:#e8d4e0;" onclick="selectMemColor(this,'#e8d4e0')" title="Rose"></div>
+          <div class="col-swatch" style="background:#e8e4ce;" onclick="selectMemColor(this,'#e8e4ce')" title="Ivory"></div>
+          <div class="col-swatch" style="background:#d8e8e4;" onclick="selectMemColor(this,'#d8e8e4')" title="Mint"></div>
+          <div class="col-swatch" style="background:#e4d4d0;" onclick="selectMemColor(this,'#e4d4d0')" title="Blush"></div>
+          <div class="col-swatch" style="background:#dcd8e8;" onclick="selectMemColor(this,'#dcd8e8')" title="Lavender"></div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-amber" style="flex:1;" onclick="saveMemory()">✦ Save Memory</button>
+        <button class="btn btn-ghost" onclick="closeMemModal()">Cancel</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ Lightbox ═══════════ -->
+<div class="overlay" id="lightbox" onclick="closeLightbox()" style="z-index:600;">
+  <img id="lb-img" style="max-width:90vw;max-height:90vh;border-radius:10px;object-fit:contain;" onclick="event.stopPropagation()">
+</div>
+
+<script>
+const API='/api';
+let S={entries:[],goals:[],lifeGoals:[],memories:[],selectedMood:'Neutral',selectedMoodEmoji:'📝',pendingImages:[],currentFilter:'all',savedPrompts:JSON.parse(localStorage.getItem('j_sp')||'[]'),settings:{autoanalyze:true,followup:true,autocaption:true}};
+let curEntryId=null,fuTimer=null;
+const ls=localStorage.getItem('j_cfg');if(ls){try{S.settings={...S.settings,...JSON.parse(ls)};}catch(_){}}
+
+// Memory modal state
+let pendingMemImage=null,selectedMemEmoji='📌',selectedMemColor='#e8dcc8';
+
+/* ─────────────────────── API helper ─────────────────────── */
+async function api(path,opts={}){
+  const r=await fetch(API+path,{headers:{'Content-Type':'application/json'},...opts,body:opts.body?JSON.stringify(opts.body):undefined});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'Error');}
+  return r.json();
+}
+
+/* ─────────────────────── Init ─────────────────────── */
+async function init(){setDT();setQuote();await checkHealth();await loadAll();applySettingsUI();}
+
+async function checkHealth(){
+  try{
+    const h=await api('/health');
+    document.getElementById('db-txt').textContent=h.db==='connected'?'MongoDB Connected':'DB Error';
+    document.querySelector('.db-dot').style.background=h.db==='connected'?'var(--sage)':'var(--rust)';
+    document.getElementById('ai-txt').textContent=h.ai==='configured'?'AI Ready ✓':'Add OPENAI_API_KEY';
+    const os=document.getElementById('openai-status');if(os)os.textContent=h.ai==='configured'?'✅ Connected':'❌ Not configured — add OPENAI_API_KEY to .env';
+    const cs=document.getElementById('cld-status');if(cs)cs.textContent=h.images==='configured'?'✅ Connected':'❌ Not configured — add Cloudinary keys to .env';
+  }catch(e){document.getElementById('db-txt').textContent='Server offline';document.querySelector('.db-dot').style.background='var(--rust)';}
+}
+
+async function loadAll(){
+  try{
+    const[eR,gR,mR,sR]=await Promise.all([api('/entries?limit=100'),api('/goals'),api('/memories'),api('/stats')]);
+    S.entries=eR.entries||[];S.goals=gR.filter(g=>g.type==='daily');S.lifeGoals=gR.filter(g=>g.type==='life');S.memories=mR;
+    document.getElementById('s-entries').textContent=sR.totalEntries||0;
+    document.getElementById('s-streak').textContent=sR.streak||0;
+    const tw=sR.totalWords||0;document.getElementById('s-words').textContent=tw>999?(tw/1000).toFixed(1)+'k':tw;
+    document.getElementById('streak-lbl').textContent=(sR.streak||0)+' days 🔥';
+  }catch(e){console.warn('API offline:',e.message);}
+  renderAll();
+}
+
+function renderAll(){renderCal();renderRecent();renderEntries();renderGoals();renderLifeGoals();renderMemories();}
+
+/* ─────────────────────── Date / Quote ─────────────────────── */
+function setDT(){
+  const n=new Date(),h=n.getHours();
+  document.getElementById('greeting').textContent=h<12?'Good morning ✦':h<17?'Good afternoon ✦':'Good evening ✦';
+  document.getElementById('date-display').textContent=n.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('write-date').textContent=n.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+const QQ=[{t:"In the journal I do not just express myself more openly than I could to any person; I create myself.",a:"Susan Sontag"},{t:"Write it on your heart that every day is the best day in the year.",a:"Ralph Waldo Emerson"},{t:"One day or day one. You decide.",a:"Unknown"},{t:"Not all those who wander are lost.",a:"J.R.R. Tolkien"},{t:"Be yourself; everyone else is already taken.",a:"Oscar Wilde"},{t:"The unexamined life is not worth living.",a:"Socrates"},{t:"You are never too old to set another goal or to dream a new dream.",a:"C.S. Lewis"}];
+function setQuote(){const q=QQ[new Date().getDate()%QQ.length];document.getElementById('daily-quote').textContent=q.t;document.getElementById('quote-author').textContent='— '+q.a;}
+
+/* ─────────────────────── Mood ─────────────────────── */
+function setMood(b,m,e){document.querySelectorAll('.mood-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');S.selectedMood=m;S.selectedMoodEmoji=e;document.getElementById('mood-display').textContent=e;toast('Mood: '+m+' '+e);}
+
+/* ─────────────────────── Write / Body input ─────────────────────── */
+function onBodyInput(){
+  const v=document.getElementById('entry-body').value;
+  document.getElementById('wc').textContent=v.trim()?v.trim().split(/\s+/).length:0;
+  document.getElementById('cc').textContent=v.length;
+  if(S.settings.followup&&v.trim().length>60){clearTimeout(fuTimer);fuTimer=setTimeout(()=>fetchFU(v),4500);}
+}
+
+async function fetchFU(text){
+  try{const r=await api('/ai/follow-up',{method:'POST',body:{text}});const h=document.getElementById('followup-hint');document.getElementById('followup-text').textContent=r.question;h.classList.add('show');}catch(_){}
+}
+
+async function getFollowUp(){
+  const b=document.getElementById('entry-body').value;
+  if(b.trim().length<10){toast('Write a bit more first!');return;}
+  try{const r=await api('/ai/follow-up',{method:'POST',body:{text:b}});document.getElementById('followup-text').textContent=r.question;document.getElementById('followup-hint').classList.add('show');toast('💭 AI question ready!');}
+  catch(e){toast('⚠️ AI not available: '+e.message);}
+}
+
+function ins(p,s){const ta=document.getElementById('entry-body'),st=ta.selectionStart,en=ta.selectionEnd;ta.value=ta.value.slice(0,st)+p+ta.value.slice(st,en)+s+ta.value.slice(en);ta.focus();onBodyInput();}
+
+function clearWrite(){['entry-title','entry-body','tag-input'].forEach(id=>document.getElementById(id).value='');document.getElementById('wc').textContent='0';document.getElementById('cc').textContent='0';S.pendingImages=[];document.getElementById('followup-hint').classList.remove('show');renderImageStrip();}
+
+/* ─────────────────────── Entry image upload ─────────────────────── */
+async function handleImageUpload(input){
+  const files=Array.from(input.files);if(!files.length)return;toast('📤 Uploading...');
+  for(const f of files){
+    const fd=new FormData();fd.append('images',f);
+    try{const r=await fetch(API+'/images/upload',{method:'POST',body:fd});const d=await r.json();if(d.images){S.pendingImages.push(...d.images);toast('✓ Uploaded to Cloudinary!');}}
+    catch(e){S.pendingImages.push({url:URL.createObjectURL(f),publicId:null});toast('⚠️ Local preview only — check Cloudinary config');}
+  }
+  renderImageStrip();input.value='';
+}
+
+function renderImageStrip(){
+  const s=document.getElementById('image-strip');
+  let h=S.pendingImages.map((img,i)=>`<div class="img-thumb"><img src="${img.url}" onclick="openLB('${img.url}')"><button class="rm-img" onclick="S.pendingImages.splice(${i},1);renderImageStrip()">✕</button><div class="img-cap">${img.captionText||''}</div></div>`).join('');
+  h+=`<label class="img-upload-btn">📷<input type="file" accept="image/*" multiple style="display:none;" onchange="handleImageUpload(this)"></label>`;
+  s.innerHTML=h;
+}
+
+/* ─────────────────────── Save Entry ─────────────────────── */
+async function saveEntry(){
+  const title=document.getElementById('entry-title').value.trim();
+  const body=document.getElementById('entry-body').value.trim();
+  const tag=document.getElementById('tag-input').value.trim();
+  if(!body){toast('⚠️ Write something first!');return;}
+  const payload={title:title||'Untitled Entry',body,mood:S.selectedMood,moodEmoji:S.selectedMoodEmoji,tag:tag||'personal',images:S.pendingImages.map(img=>({url:img.url,publicId:img.publicId||'',caption:img.captionText||'',width:img.width,height:img.height}))};
+  try{const saved=await api('/entries',{method:'POST',body:payload});S.entries.unshift(saved);toast('✓ Entry saved to MongoDB!');if(S.settings.autoanalyze)setTimeout(()=>autoAnalyze(saved._id),800);}
+  catch(e){toast('⚠️ '+e.message);return;}
+  clearWrite();renderAll();
+}
+
+async function autoAnalyze(id){
+  try{const r=await api('/ai/analyze/'+id,{method:'POST'});const i=S.entries.findIndex(e=>e._id===id);if(i!==-1)S.entries[i].aiAnalysis=r.analysis;toast('🤖 AI analyzed your entry!');renderRecent();}
+  catch(e){console.warn('Auto-analyze:',e.message);}
+}
+
+/* ─────────────────────── Render Entries ─────────────────────── */
+function renderRecent(){
+  const c=document.getElementById('recent-list');
+  const r=S.entries.slice(0,4);
+  c.innerHTML=r.length?r.map(ecHTML).join(''):'<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0;">Write your first entry above ✦</div>';
+}
+
+function renderEntries(filter){
+  const c=document.getElementById('entries-list');
+  let list=S.entries;
+  if(filter&&filter!=='all')list=list.filter(e=>e.mood===filter);
+  c.innerHTML=list.length?list.map(ecHTML).join(''):'<div style="color:var(--muted);font-size:13px;text-align:center;padding:50px 0;">No entries found ✦</div>';
+}
+
+function ecHTML(e){
+  const id=e._id||e.id;
+  const d=new Date(e.createdAt||e.date);
+  const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const hasAI=e.aiAnalysis&&e.aiAnalysis.sentiment;
+  const imgs=(e.images||[]).slice(0,3);
+  return`<div class="entry-card" onclick="openEntry('${id}')">
+    <div class="entry-card-top"><div class="ec-title">${esc(e.title)}</div><div class="ec-date">${ds}</div></div>
+    <div class="ec-preview">${esc(e.body)}</div>
+    ${imgs.length?`<div class="ec-images">${imgs.map(i=>`<img src="${i.url}" alt="">`).join('')}</div>`:''}
+    <div class="ec-footer">
+      <span class="chip chip-amber">${e.moodEmoji} ${e.mood}</span>
+      ${e.tag?`<span class="chip chip-muted">#${esc(e.tag)}</span>`:''}
+      <span class="chip chip-muted">${e.words} words</span>
+      ${hasAI?`<span class="ai-badge-small">🤖 ${e.aiAnalysis.sentiment}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function filterEntries(f,tab){document.querySelectorAll('#etabs .tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');S.currentFilter=f;renderEntries(f);}
+
+function searchEntries(q){
+  if(!q.trim()){renderEntries(S.currentFilter);return;}
+  const l=q.toLowerCase();
+  const r=S.entries.filter(e=>e.title.toLowerCase().includes(l)||e.body.toLowerCase().includes(l)||(e.tag||'').toLowerCase().includes(l));
+  document.getElementById('entries-list').innerHTML=r.length?r.map(ecHTML).join(''):`<div style="color:var(--muted);font-size:13px;text-align:center;padding:50px 0;">No results for "${esc(q)}"</div>`;
+  showPage('entries');
+}
+
+/* ─────────────────────── Entry Modal ─────────────────────── */
+function openEntry(id){
+  const e=S.entries.find(e=>(e._id||e.id)==id);if(!e)return;curEntryId=id;
+  const d=new Date(e.createdAt||e.date);
+  document.getElementById('m-title').textContent=e.title;
+  document.getElementById('m-mood').textContent=e.moodEmoji+' '+e.mood;
+  document.getElementById('m-meta').textContent=d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+e.words+' words · #'+(e.tag||'personal');
+  document.getElementById('m-body').textContent=e.body;
+  const imgs=e.images||[];
+  document.getElementById('m-images').innerHTML=imgs.length?imgs.map(img=>`<img src="${img.url}" alt="${img.caption||''}" onclick="openLB('${img.url}')" title="${img.caption||''}">`).join(''):'';
+  renderModalAI(e);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function renderModalAI(e){
+  const sec=document.getElementById('m-ai');const a=e.aiAnalysis;
+  if(!a||!a.sentiment){sec.innerHTML='';return;}
+  const pct=Math.round(((a.sentimentScore||0)+1)/2*100);
+  const col=a.sentiment==='positive'?'var(--sage)':a.sentiment==='negative'?'var(--rust)':'var(--amber)';
+  sec.innerHTML=`<div class="ai-panel">
+    <div class="ai-panel-title">🤖 AI Analysis <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:6px;">${new Date(a.analyzedAt).toLocaleDateString()}</span></div>
+    <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:4px;">
+      <span>Sentiment: <strong style="color:var(--ink);">${a.sentiment}</strong></span>
+      <span>Energy: <strong style="color:var(--ink);">${a.energyLevel||'—'}</strong></span>
+      <span>Tone: <strong style="color:var(--ink);">${a.writingTone||'—'}</strong></span>
+    </div>
+    <div class="sentiment-bar"><div class="sentiment-fill" style="width:${pct}%;background:${col};"></div></div>
+    <div class="emotion-tags">${(a.emotions||[]).map(em=>`<span class="emotion-tag">${em.label} ${Math.round((em.score||0)*100)}%</span>`).join('')}</div>
+    ${(a.keyInsights||[]).map(i=>`<div class="ai-insight-box">${esc(i)}</div>`).join('')}
+    ${a.affirmation?`<div class="ai-affirmation">💚 ${esc(a.affirmation)}</div>`:''}
+    ${a.suggestion?`<div class="ai-suggestion">✦ Tomorrow: ${esc(a.suggestion)}</div>`:''}
+  </div>`;
+}
+
+async function analyzeCurrentEntry(){
+  if(!curEntryId)return;
+  document.getElementById('m-ai').innerHTML=`<div class="ai-panel"><div style="display:flex;align-items:center;gap:10px;color:var(--lavender);font-size:13px;"><div class="spinner"></div> Analyzing...</div></div>`;
+  try{const r=await api('/ai/analyze/'+curEntryId,{method:'POST'});const i=S.entries.findIndex(e=>(e._id||e.id)==curEntryId);if(i!==-1)S.entries[i].aiAnalysis=r.analysis;renderModalAI(S.entries[i]);toast('🤖 Analysis done!');}
+  catch(e){toast('⚠️ '+e.message);document.getElementById('m-ai').innerHTML='';}
+}
+
+function editCurrentEntry(){
+  const e=S.entries.find(e=>(e._id||e.id)==curEntryId);if(!e)return;
+  document.getElementById('entry-title').value=e.title;document.getElementById('entry-body').value=e.body;document.getElementById('tag-input').value=e.tag||'';
+  closeModal();showPage('home');deleteCurrentEntry(true);
+}
+
+async function deleteCurrentEntry(silent){
+  if(!curEntryId)return;
+  const e=S.entries.find(e=>(e._id||e.id)==curEntryId);
+  if(e&&e._id){try{await api('/entries/'+e._id,{method:'DELETE'});}catch(_){}}
+  S.entries=S.entries.filter(e=>(e._id||e.id)!=curEntryId);
+  closeModal();renderAll();if(!silent)toast('Entry deleted');
+}
+
+function closeModal(ev){if(!ev||ev.target.id==='modal-overlay')document.getElementById('modal-overlay').classList.remove('open');}
+
+/* ─────────────────────── Calendar ─────────────────────── */
+function renderCal(){
+  const g=document.getElementById('cal-grid');const n=new Date();const y=n.getFullYear(),m=n.getMonth();
+  const dim=new Date(y,m+1,0).getDate(),fd=new Date(y,m,1).getDay();
+  const dates=new Set(S.entries.map(e=>{const d=new Date(e.createdAt||e.date);return`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}));
+  let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(l=>`<div class="cal-lbl">${l}</div>`).join('');
+  for(let i=0;i<fd;i++)h+='<div></div>';
+  for(let d=1;d<=dim;d++){const k=`${y}-${m}-${d}`;h+=`<div class="cal-day${dates.has(k)?' has-entry':''}${d===n.getDate()?' today':''}">${d}</div>`;}
+  g.innerHTML=h;
+}
+
+/* ─────────────────────── Daily Habits ─────────────────────── */
+function renderGoals(){
+  ['goals-list','quick-goals'].forEach(id=>{
+    const c=document.getElementById(id);if(!c)return;
+    c.innerHTML=S.goals.length?S.goals.map(g=>{const uid=g._id||g.id;return`<div class="goal-row"><div class="goal-check${g.done?' done':''}" onclick="toggleGoal('${uid}')">${g.done?'✓':''}</div><div class="goal-text${g.done?' done':''}">${esc(g.text)}</div><div style="cursor:pointer;color:var(--muted);font-size:11px;" onclick="removeGoal('${uid}')">✕</div></div>`;}).join(''):'<div style="color:var(--muted);font-size:13px;">No habits yet!</div>';
+  });
+}
+
+async function toggleGoal(id){
+  try{const r=await api('/goals/'+id+'/toggle',{method:'PATCH'});const g=S.goals.find(g=>(g._id||g.id)==id);if(g)g.done=r.done;}catch(_){const g=S.goals.find(g=>(g._id||g.id)==id);if(g)g.done=!g.done;}
+  renderGoals();
+}
+async function removeGoal(id){try{await api('/goals/'+id,{method:'DELETE'});}catch(_){}S.goals=S.goals.filter(g=>(g._id||g.id)!=id);renderGoals();}
+async function addGoal(){const t=prompt('New daily habit:');if(!t?.trim())return;try{const g=await api('/goals',{method:'POST',body:{text:t.trim(),type:'daily'}});S.goals.push(g);}catch(_){S.goals.push({id:Date.now(),text:t.trim(),done:false});}renderGoals();toast('Habit added!');}
+
+/* ─────────────────────── Life Goals ─────────────────────── */
+function renderLifeGoals(){
+  const c=document.getElementById('life-goals-list');if(!c)return;
+  if(!S.lifeGoals.length){c.innerHTML='<div style="color:var(--muted);font-size:13px;">No life goals yet. Click + Add to get started!</div>';return;}
+  c.innerHTML=S.lifeGoals.map(g=>{
+    const id=g._id||g.id;
+    const pct=Math.min(100,Math.max(0,g.progress||0));
+    const col=pct>=100?'var(--sage)':pct>=60?'var(--amber)':pct>=30?'#e07b39':'var(--rust)';
+    return`<div class="life-goal-row">
+      <div class="life-goal-top">
+        <span class="life-goal-text">${esc(g.text)}</span>
+        <div class="prog-ctrl">
+          <button class="prog-adj-btn" onclick="adjustProgress('${id}',-10)" title="−10%">−</button>
+          <span class="prog-pct-badge" style="color:${col};" onclick="editProgress('${id}')" title="Click to set exact %">${pct}%</span>
+          <button class="prog-adj-btn" onclick="adjustProgress('${id}',10)" title="+10%">+</button>
+          <button class="prog-adj-btn danger" onclick="removeLifeGoal('${id}')" title="Remove goal">✕</button>
+        </div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col};"></div></div>
+      ${pct>=100?'<div class="goal-achieved">🎉 Goal achieved! Congratulations!</div>':''}
+    </div>`;
+  }).join('');
+}
+
+async function adjustProgress(id,delta){
+  const g=S.lifeGoals.find(g=>(g._id||g.id)==id);if(!g)return;
+  const prev=g.progress||0;
+  const newPct=Math.min(100,Math.max(0,prev+delta));
+  if(newPct===prev)return;
+  g.progress=newPct;
+  try{await api('/goals/'+id,{method:'PATCH',body:{progress:newPct}});}catch(_){}
+  renderLifeGoals();
+  if(newPct===100)toast('🎉 Goal achieved! Congratulations!');
+}
+
+function editProgress(id){
+  const g=S.lifeGoals.find(g=>(g._id||g.id)==id);if(!g)return;
+  const val=prompt(`Progress for "${g.text.slice(0,40)}"\nEnter a value from 0 to 100:`,g.progress||0);
+  if(val===null)return;
+  const n=Math.min(100,Math.max(0,parseInt(val)||0));
+  const diff=n-(g.progress||0);
+  if(diff!==0)adjustProgress(id,diff);
+}
+
+async function removeLifeGoal(id){
+  if(!confirm('Remove this life goal?'))return;
+  try{await api('/goals/'+id,{method:'DELETE'});}catch(_){}
+  S.lifeGoals=S.lifeGoals.filter(g=>(g._id||g.id)!=id);
+  renderLifeGoals();toast('Goal removed');
+}
+
+async function addLifeGoal(){
+  const t=prompt('New life goal:');if(!t?.trim())return;
+  try{const g=await api('/goals',{method:'POST',body:{text:t.trim(),type:'life',progress:0}});S.lifeGoals.push(g);}
+  catch(_){S.lifeGoals.push({id:Date.now(),text:t.trim(),progress:0});}
+  renderLifeGoals();toast('Goal added!');
+}
+
+/* ═══════════════════════════════════════════════════
+   MEMORY BOARD  — full implementation
+═══════════════════════════════════════════════════ */
+function renderMemories(){
+  const g=document.getElementById('memory-grid');if(!g)return;
+  const total=S.memories.length;
+  const photos=S.memories.filter(m=>m.image&&m.image.url).length;
+  const statEl=document.getElementById('mem-stats-bar');
+  if(statEl)statEl.textContent=total?`${total} memories captured · ${photos} with photos`:'Your life, beautifully captured';
+
+  const chips=document.getElementById('mem-chips');
+  if(chips&&total){
+    chips.innerHTML=`<div class="mem-stat-chip"><strong>${total}</strong> memories</div><div class="mem-stat-chip"><strong>${photos}</strong> photos</div><div class="mem-stat-chip"><strong>${total-photos}</strong> text</div>`;
+  }
+
+  if(!total){
+    g.innerHTML=`<div class="mem-empty" style="column-span:all;"><span class="mem-empty-icon">🖼️</span><div style="font-family:'Lora',serif;font-size:18px;margin-bottom:8px;">No memories yet</div><div style="font-size:13px;">Click "Capture Memory" to preserve a moment forever</div></div>`;
+    return;
+  }
+
+  g.innerHTML=S.memories.map(m=>{
+    const id=m._id||m.id;
+    const d=new Date(m.createdAt||Date.now());
+    const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const hasImg=m.image&&m.image.url;
+
+    if(hasImg){
+      const caption=m.image.caption?`<div class="mem-card-caption">"${esc(m.image.caption)}"</div>`:'';
+      const note=m.note?`<div class="mem-card-note">${esc(m.note)}</div>`:'';
+      return`<div class="mem-photo-card" style="background:${m.color||'#e8dcc8'}">
+        <img class="mem-fill" src="${m.image.url}" alt="${esc(m.label)}" loading="lazy">
+        <div class="mem-card-body">
+          <div class="mem-card-label">${esc(m.label)}</div>
+          ${caption}${note}
+          <div class="mem-card-footer">
+            <div class="mem-card-date">📅 ${ds}</div>
+            <div style="display:flex;gap:5px;">
+              <button class="mem-view-btn" onclick="openLB('${m.image.url}')" title="View full size">🔍</button>
+              <button class="mem-del-btn" onclick="deleteMemory('${id}')" title="Delete memory">🗑</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }else{
+      const note=m.note?`<div class="mem-card-note" style="text-align:left;">${esc(m.note)}</div>`:'';
+      return`<div class="mem-photo-card" style="background:${m.color||'#e8dcc8'}">
+        <div class="mem-card-body" style="text-align:center;padding:22px 15px 14px;">
+          <span class="mem-card-emoji-big">${m.emoji||'📌'}</span>
+          <div class="mem-card-label">${esc(m.label)}</div>
+          ${note}
+          <div class="mem-card-footer" style="margin-top:12px;">
+            <div class="mem-card-date">📅 ${ds}</div>
+            <button class="mem-del-btn" onclick="deleteMemory('${id}')" title="Delete memory">🗑</button>
+          </div>
+        </div>
+      </div>`;
+    }
+  }).join('');
+}
+
+/* Memory Modal */
+function openMemModal(){
+  pendingMemImage=null;
+  selectedMemEmoji='📌';
+  selectedMemColor='#e8dcc8';
+  document.getElementById('mem-label').value='';
+  document.getElementById('mem-note').value='';
+  document.getElementById('mem-caption').value='';
+  document.getElementById('mem-caption-wrap').style.display='none';
+  // Reset upload zone
+  const uz=document.getElementById('mem-upload-zone');
+  uz.classList.remove('has-img');
+  uz.onclick=()=>document.getElementById('mem-file-input').click();
+  document.getElementById('mem-upload-hint').style.display='block';
+  const oldImg=uz.querySelector('img');if(oldImg)oldImg.remove();
+  const oldReplace=uz.querySelector('.uz-replace');if(oldReplace)oldReplace.remove();
+  // Reset emoji
+  document.querySelectorAll('.mem-emoji-pick').forEach(b=>b.classList.remove('active'));
+  const first=document.querySelector('.mem-emoji-pick');if(first)first.classList.add('active');
+  // Reset color
+  document.querySelectorAll('.col-swatch').forEach(s=>s.classList.remove('active'));
+  const firstCol=document.querySelector('.col-swatch');if(firstCol)firstCol.classList.add('active');
+  document.getElementById('mem-modal-overlay').classList.add('open');
+}
+
+function closeMemModal(ev){
+  if(!ev||ev.target.id==='mem-modal-overlay'){
+    document.getElementById('mem-modal-overlay').classList.remove('open');
+  }
+}
+
+function selectMemEmoji(el,em){
+  document.querySelectorAll('.mem-emoji-pick').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  selectedMemEmoji=em;
+}
+
+function selectMemColor(el,c){
+  document.querySelectorAll('.col-swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  selectedMemColor=c;
+}
+
+function handleMemImageUpload(input){
+  const file=input.files[0];if(!file)return;
+  pendingMemImage=file;
+  const url=URL.createObjectURL(file);
+  const uz=document.getElementById('mem-upload-zone');
+  uz.classList.add('has-img');
+  uz.onclick=null; // disable click-to-open when image shown
+  document.getElementById('mem-upload-hint').style.display='none';
+  // Show preview image
+  const existImg=uz.querySelector('img');if(existImg)existImg.remove();
+  const existReplace=uz.querySelector('.uz-replace');if(existReplace)existReplace.remove();
+  const img=document.createElement('img');
+  img.src=url;img.style.cssText='width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block;';
+  uz.insertBefore(img,uz.firstChild);
+  const bar=document.createElement('div');
+  bar.className='uz-replace';
+  bar.innerHTML=`<span>📎 ${esc(file.name.slice(0,30))}</span><button onclick="clearMemImage(event)" style="background:none;border:none;cursor:pointer;color:var(--rust);font-size:12px;font-weight:600;">✕ Remove</button>`;
+  uz.appendChild(bar);
+  // Show caption field
+  document.getElementById('mem-caption-wrap').style.display='block';
+  toast('Photo ready · add a caption below!');
+}
+
+function clearMemImage(e){
+  e.stopPropagation();
+  pendingMemImage=null;
+  document.getElementById('mem-file-input').value='';
+  document.getElementById('mem-caption-wrap').style.display='none';
+  const uz=document.getElementById('mem-upload-zone');
+  uz.classList.remove('has-img');
+  uz.onclick=()=>document.getElementById('mem-file-input').click();
+  document.getElementById('mem-upload-hint').style.display='block';
+  const img=uz.querySelector('img');if(img)img.remove();
+  const bar=uz.querySelector('.uz-replace');if(bar)bar.remove();
+}
+
+async function saveMemory(){
+  const label=document.getElementById('mem-label').value.trim();
+  if(!label){toast('⚠️ Give your memory a title!');return;}
+
+  if(pendingMemImage){
+    // Upload with image via multipart
+    const fd=new FormData();
+    fd.append('image',pendingMemImage);
+    fd.append('label',label);
+    fd.append('emoji',selectedMemEmoji);
+    fd.append('note',document.getElementById('mem-note').value.trim());
+    fd.append('caption',document.getElementById('mem-caption').value.trim());
+    fd.append('color',selectedMemColor);
+    toast('📤 Uploading to Cloudinary...');
+    try{
+      const r=await fetch(API+'/memories/upload',{method:'POST',body:fd});
+      if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.error||'Upload failed');}
+      const m=await r.json();
+      S.memories.unshift(m);
+      toast('✓ Memory saved with photo!');
+    }catch(e){toast('⚠️ '+e.message);return;}
+  }else{
+    // Text/emoji-only memory
+    try{
+      const m=await api('/memories',{method:'POST',body:{label,emoji:selectedMemEmoji,note:document.getElementById('mem-note').value.trim(),color:selectedMemColor}});
+      S.memories.unshift(m);
+      toast('✓ Memory saved!');
+    }catch(e){toast('⚠️ '+e.message);return;}
+  }
+  closeMemModal();
+  renderMemories();
+}
+
+async function deleteMemory(id){
+  if(!confirm('Delete this memory? This cannot be undone.'))return;
+  try{await api('/memories/'+id,{method:'DELETE'});}catch(_){}
+  S.memories=S.memories.filter(m=>(m._id||m.id)!=id);
+  renderMemories();toast('Memory deleted');
+}
+
+/* ─────────────────────── AI Insights ─────────────────────── */
+function renderInsightsPage(){
+  const mc={};S.entries.forEach(e=>{mc[e.mood]=(mc[e.mood]||0)+1;});
+  const mColors={Happy:'var(--amber)',Calm:'var(--sky)',Sad:'#7c99b8',Frustrated:'var(--rust)',Excited:'#e07b39',Grateful:'var(--sage)',Anxious:'#b07a9e',Tired:'var(--muted)',Neutral:'#a0906e'};
+  const mx=Math.max(...Object.values(mc),1);
+  document.getElementById('mood-chart').innerHTML=Object.entries(mc).sort((a,b)=>b[1]-a[1]).map(([mood,cnt])=>`<div class="mood-bar-row"><div class="mood-bar-lbl">${mood}</div><div class="mood-bar-track"><div class="mood-bar-fill" style="width:${(cnt/mx)*100}%;background:${mColors[mood]||'var(--amber)'};">${cnt}</div></div></div>`).join('')||'<div style="color:var(--muted);font-size:13px;">No data yet</div>';
+  const tot=S.entries.length,totW=S.entries.reduce((s,e)=>s+(e.words||0),0),avgW=tot?Math.round(totW/tot):0,longest=S.entries.reduce((m,e)=>(e.words||0)>(m?.words||0)?e:m,null);
+  document.getElementById('writing-stats').innerHTML=[['Total entries',tot],['Total words',totW.toLocaleString()],['Avg entry',avgW+' words'],['Longest',longest?longest.words+' words':'—']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted);">${l}</span><span style="font-family:'Lora',serif;font-size:16px;color:var(--amber);">${v}</span></div>`).join('');
+  const tc={};S.entries.forEach(e=>{if(e.tag)tc[e.tag]=(tc[e.tag]||0)+1;});
+  document.getElementById('top-tags').innerHTML=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([t,c])=>`<span class="chip chip-amber" style="margin:3px;">#${esc(t)} (${c})</span>`).join('')||'<div style="color:var(--muted);font-size:13px;">No tags yet</div>';
+  const an=S.entries.filter(e=>e.aiAnalysis?.sentiment).slice(0,10);
+  document.getElementById('sentiment-timeline').innerHTML=an.length?`<div style="display:flex;flex-direction:column;gap:8px;">${an.map(e=>{const s=e.aiAnalysis.sentimentScore||0,pct=Math.round(((s+1)/2)*100),col=s>0.2?'var(--sage)':s<-0.2?'var(--rust)':'var(--amber)';return`<div style="display:flex;align-items:center;gap:12px;"><div style="width:120px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.title)}</div><div style="flex:1;height:8px;background:var(--warm);border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${col};border-radius:99px;"></div></div><div style="font-size:11px;color:${col};width:55px;">${e.aiAnalysis.sentiment}</div></div>`;}).join('')}</div>`:'<div style="color:var(--muted);font-size:13px;">No analyzed entries yet. Save entries and click 🤖 AI Analyze!</div>';
+}
+
+async function loadMoodInsight(){
+  const el=document.getElementById('mood-insight-text');
+  el.innerHTML='<div class="spinner" style="display:inline-block;margin-right:8px;"></div> Analyzing...';
+  try{const r=await api('/ai/mood-insight');el.textContent=r.insight;}
+  catch(e){el.textContent='⚠️ AI unavailable: '+e.message;}
+}
+
+async function loadWeeklySummary(){
+  document.getElementById('weekly-text').innerHTML='<div class="loading-state"><div class="spinner"></div> Generating weekly reflection...</div>';
+  try{const r=await api('/ai/weekly-summary');document.getElementById('weekly-text').textContent=r.summary;toast('✦ Weekly review ready!');}
+  catch(e){document.getElementById('weekly-text').textContent='⚠️ AI unavailable: '+e.message;}
+  const since=new Date();since.setDate(since.getDate()-7);
+  const we=S.entries.filter(e=>new Date(e.createdAt||e.date)>=since);
+  document.getElementById('weekly-entries').innerHTML=we.length?we.map(ecHTML).join(''):'<div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center;">No entries this week yet</div>';
+  const totW=we.reduce((s,e)=>s+(e.words||0),0);
+  document.getElementById('week-stats').innerHTML=[['Entries',we.length],['Words written',totW.toLocaleString()],['Top mood',we[0]?we[0].moodEmoji+' '+we[0].mood:'—']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted);">${l}</span><span style="font-family:'Lora',serif;color:var(--amber);">${v}</span></div>`).join('');
+}
+
+async function loadPrompts(){
+  document.getElementById('prompt-cards').innerHTML='<div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div> Generating personalized prompts...</div>';
+  try{
+    const r=await api('/ai/prompts');
+    const cc={reflection:'chip-amber',gratitude:'chip-sage',creativity:'chip-lav',growth:'chip-amber',relationships:'chip-amber'};
+    document.getElementById('prompt-cards').innerHTML=r.prompts.map(p=>`<div class="prompt-card" onclick="usePrompt(${JSON.stringify(p.prompt)})">
+      <div class="prompt-cat ${cc[p.category]||'chip-muted'} chip">${p.category}</div>
+      <div class="prompt-text">${esc(p.prompt)}</div>
+      <div style="margin-top:10px;display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();savePrompt(${JSON.stringify(p.prompt)})">⭐ Save</button>
+        <button class="btn btn-amber btn-sm" onclick="event.stopPropagation();usePrompt(${JSON.stringify(p.prompt)})">Use →</button>
+      </div>
+    </div>`).join('');
+  }catch(e){document.getElementById('prompt-cards').innerHTML=`<div style="grid-column:1/-1;color:var(--muted);font-size:13px;text-align:center;padding:30px;">⚠️ AI unavailable: ${e.message}</div>`;}
+  renderSavedPrompts();
+}
+
+function usePrompt(p){document.getElementById('entry-body').value=p+'\n\n';showPage('home');document.getElementById('entry-body').focus();toast('Prompt loaded! Start writing ✦');}
+function savePrompt(p){if(!S.savedPrompts.includes(p)){S.savedPrompts.push(p);localStorage.setItem('j_sp',JSON.stringify(S.savedPrompts));toast('⭐ Saved!');renderSavedPrompts();}}
+function renderSavedPrompts(){
+  const c=document.getElementById('saved-prompts');const n=document.getElementById('no-saved');if(!c)return;
+  if(!S.savedPrompts.length){c.innerHTML='';if(n)n.style.display='block';return;}
+  if(n)n.style.display='none';
+  c.innerHTML=S.savedPrompts.map(p=>`<div style="background:var(--warm);border-radius:8px;padding:9px 13px;font-size:12px;cursor:pointer;max-width:260px;line-height:1.5;" onclick="usePrompt(${JSON.stringify(p)})">${esc(p.slice(0,75))}${p.length>75?'…':''}</div>`).join('');
+}
+
+async function exportJournal(){try{const r=await fetch(API+'/entries/export/all');const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`my-journal-${new Date().toISOString().split('T')[0]}.txt`;a.click();URL.revokeObjectURL(u);toast('✓ Journal exported!');}catch(_){toast('⚠️ Export failed');}}
+
+function toggleSetting(el,key){el.classList.toggle('on');S.settings[key]=el.classList.contains('on');localStorage.setItem('j_cfg',JSON.stringify(S.settings));toast('Setting saved');}
+function applySettingsUI(){Object.entries(S.settings).forEach(([k,v])=>{const el=document.getElementById('tog-'+k);if(el)el.classList.toggle('on',v);});}
+
+async function testHealth(){
+  const el=document.getElementById('health-result');el.style.display='block';el.style.background='var(--warm)';el.textContent='⏳ Testing...';
+  try{const h=await api('/health');el.style.background='rgba(74,124,89,.1)';el.innerHTML=`✅ MongoDB: <strong>${h.db}</strong> | AI: <strong>${h.ai}</strong> | Images: <strong>${h.images}</strong>`;}
+  catch(e){el.style.background='rgba(168,50,32,.08)';el.textContent='❌ Server not reachable. Run: npm start';}
+}
+
+function openLB(url){document.getElementById('lb-img').src=url;document.getElementById('lightbox').classList.add('open');}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+
+/* ─────────────────────── Page Navigation ─────────────────────── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nm={home:0,entries:1,memories:2,goals:3,'ai-insights':5,weekly:6,'prompts-page':7,settings:9};
+  const items=document.querySelectorAll('.nav-item');
+  if(nm[id]!==undefined&&items[nm[id]])items[nm[id]].classList.add('active');
+  const titles={home:"Today's Page",entries:"All Entries",memories:"Memory Board",goals:"Goals & Habits",'ai-insights':'AI Insights',weekly:'Weekly Review','prompts-page':'Writing Prompts',settings:'Settings'};
+  document.getElementById('page-title').textContent=titles[id]||'Journal';
+  if(id==='entries')renderEntries(S.currentFilter);
+  if(id==='ai-insights')renderInsightsPage();
+  if(id==='weekly')loadWeeklySummary();
+  if(id==='prompts-page'){loadPrompts();renderSavedPrompts();}
+  if(id==='settings')checkHealth();
+  if(id==='memories')renderMemories();
+  if(id==='goals'){renderGoals();renderLifeGoals();}
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+init();
+</script>
+</body>
+</html>
